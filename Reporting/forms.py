@@ -8,6 +8,7 @@ class ReportForm(forms.ModelForm):
             'victim_name',
             'description',
             'location',
+            'region',
             'urgency_level',
             'incident_date',
             'status',

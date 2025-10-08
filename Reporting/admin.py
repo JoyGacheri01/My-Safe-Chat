@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Report, Region, Authority
+from .models import Report, Region, Authority, SubRegion
 
 # Register your models here.
 
@@ -11,4 +11,5 @@ class ReportAdmin(admin.ModelAdmin):
 
 admin.site.register(Region)
 admin.site.register(Authority)
+admin.site.register(SubRegion)
 

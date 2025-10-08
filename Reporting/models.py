@@ -20,15 +20,20 @@ class EncryptedField(models.TextField):
         cipher = self.get_cipher()
         return cipher.decrypt(value.encode()).decode()
     
+
+
 class Region(models.Model):
     name = models.CharField(max_length=100)
-    code = models.CharField(max_length=10, unique=True)
-    contact_email = models.EmailField()
-    contact_phone = models.CharField(max_length=15)
 
     def __str__ (self):
         return self.name
+    
+class SubRegion(models.Model):
+    region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name="subregions")
+    name = models.CharField(max_length=100)
 
+    def __str__(self):
+        return f"{self.name} - {self.region.name}"
 class Authority(models.Model):
     name = models.CharField(max_length=100)
     region = models.ForeignKey(Region, on_delete=models.CASCADE, related_name='authorities')
@@ -52,7 +57,7 @@ class Report(models.Model):
     victim_name = EncryptedField(blank=True, null=True, help_text="Optional - encrypted")
     description = EncryptedField(help_text="Incident details - encrypted")
 
-    location = models.CharField(max_length=255)
+    location = models.CharField(max_length=50)
     region = models.ForeignKey(Region, on_delete=models.CASCADE, null=True, blank=True)
     urgency_level = models.CharField(max_length=50)
     incident_date = models.DateField()

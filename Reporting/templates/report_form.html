@@ -1,36 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Report a Crime</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <title>Report Incident</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 <body>
-<div class="container mt-5">
-    <h2>Report a Crime</h2>
-    <form method="post">
-        {% csrf_token %}
-        {% for field in form %}
-        <div class="mb-3">
-            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}
-                <div class="text-danger">
-                    {% for error in field.errors %}
-                        {{ error }}
-                    {% endfor %}
-                </div>
-            {% endif %}
-        </div>
+<h2>Report an Incident</h2>
+
+{% if messages %}
+    {% for message in messages %}
+        <p style="color:red;">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+    <!-- Anonymous -->
+    <label><input type="checkbox" id="anonymous" name="anonymous" value="true" onchange="toggleVictimName()"> Report Anonymously</label><br><br>
+
+    <div id="victim-name-field">
+        <label>Victim Name (Optional):</label><br>
+        <input type="text" name="victim_name"><br><br>
+    </div>
+
+    <!-- Region -->
+    <label for="region">Select Region:</label><br>
+    <select name="region" id="region" required>
+        <option value="">-- Select Region --</option>
+        {% for region in regions %}
+            <option value="{{ region.id }}">{{ region.name }}</option>
         {% endfor %}
-        <button type="submit" class="btn btn-primary">Submit Report</button>
-    </form>
-</div>
+    </select><br><br>
+
+    <!-- SubRegion -->
+    <label for="subregion">Select Area:</label><br>
+    <select name="subregion" id="subregion" required>
+        <option value="">-- Select Area --</option>
+    </select><br><br>
+
+    <!-- Description -->
+    <label>Description:</label><br>
+    <textarea name="description" rows="4" required></textarea><br><br>
+
+    <button type="submit">Submit Report</button>
+</form>
+
 <script>
+    function toggleVictimName() {
+        const checkbox = document.getElementById('anonymous');
+        const nameField = document.getElementById('victim-name-field');
+        nameField.style.display = checkbox.checked ? 'none' : 'block';
+    }
+
+    // Load subregions dynamically
+    $('#region').change(function(){
+        var regionId = $(this).val();
+        if(regionId){
+            $.ajax({
+                url: '/get-subregions/' + regionId + '/',
+                type: 'GET',
+                success: function(data){
+                    $('#subregion').empty();
+                    $('#subregion').append('<option value="">-- Select Area --</option>');
+                    $.each(data, function(i, subregion){
+                        $('#subregion').append('<option value="'+ subregion.id +'">'+ subregion.name +'</option>');
+                    });
+                }
+            });
+        } else {
+            $('#subregion').empty();
+            $('#subregion').append('<option value="">-- Select Area --</option>');
+        }
+    });
+
 function quickExit() {
     sessionStorage.clear();
     window.location.href = "https://www.google.com";
 }
+
 </script>
 <button onclick="quickExit()">Quick Exit</button>
 
