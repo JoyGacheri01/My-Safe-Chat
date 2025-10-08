@@ -1,0 +1,5 @@
+- [x] Update Reporting/views.py to use ReportForm in create_report view
+- [x] Update Reporting/templates/report_form.html to render the form fields properly
+- [x] Fix Reporting/urls.py to import render for the lambda
+- [x] Create Reporting/templates/report_success.html template
+- [ ] Test the form submission to ensure it works
